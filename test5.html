@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>環工系英文單字配合題</title>
+<style>
+    body {
+        font-family: Arial, "Noto Sans TC";
+        background: #f4faff;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: linear-gradient(90deg, #6ed3ff, #7af5cb);
+        padding: 20px;
+        color: white;
+        text-align: center;
+        font-size: 22px;
+        letter-spacing: 1px;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 40px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(10px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    .question-box {
+        padding: 20px;
+        background: #e8faff;
+        border-radius: 12px;
+        border-left: 10px solid #63d4ff;
+        margin-bottom: 20px;
+    }
+
+    select {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border-radius: 10px;
+        border: 2px solid #bde8ff;
+    }
+
+    .btn {
+        margin-top: 20px;
+        padding: 12px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        color: white;
+        background: #63d4ff;
+        transition: 0.2s;
+    }
+
+    .btn:hover {
+        background: #48c7f7;
+    }
+
+    .next-btn {
+        background: #7af5cb;
+    }
+
+    .next-btn:hover {
+        background: #5fe8b8;
+    }
+
+    .reset-btn {
+        background: #ff8aa1;
+    }
+    .reset-btn:hover {
+        background: #ff6a87;
+    }
+
+    .feedback {
+        margin-top: 15px;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: bold;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .correct {
+        background: #d5ffda;
+        border-left: 8px solid #4cd964;
+        color: #248a34;
+    }
+
+    .wrong {
+        background: #ffd9d9;
+        border-left: 8px solid #ff5e5e;
+        color: #b60000;
+    }
+</style>
+</head>
+<body>
+
+<header>環工系 × 英文單字配合題（單題模式）</header>
+
+<div class="container">
+    <div id="questionArea"></div>
+    <div id="feedback"></div>
+    <button id="submitBtn" class="btn">提交答案</button>
+    <button id="nextBtn" class="btn next-btn" style="display:none;">下一題</button>
+    <button id="resetBtn" class="btn reset-btn" style="display:none;">重新開始</button>
+</div>
+
+<script>
+    // 題庫（環工系 × 環境介紹課程）
+    const questions = [
+        {
+            def: "The introduction of harmful substances into the environment.",
+            zh: "污染",
+            ans: "pollution"
+        },
+        {
+            def: "Water that has been used and contains contaminants.",
+            zh: "廢水（污水）",
+            ans: "wastewater"
+        },
+        {
+            def: "A place where waste is buried.",
+            zh: "掩埋場",
+            ans: "landfill"
+        },
+        {
+            def: "The process of removing particles by passing through a filter.",
+            zh: "過濾",
+            ans: "filtration"
+        },
+        {
+            def: "Decomposition of materials by microorganisms.",
+            zh: "生物降解",
+            ans: "biodegradation"
+        },
+        {
+            def: "Treated or untreated liquid discharged into bodies of water.",
+            zh: "放流水",
+            ans: "effluent"
+        }
+    ];
+
+    const encouragements = [
+        "太棒了！你真的很懂環工英文 🌿✨",
+        "不錯喔～繼續保持！٩(˃̶͈̀௰˂̶͈́)و",
+        "環境小尖兵就是你！🌍",
+        "完美！你的英文程度正在升級 🚀",
+        "你超強！繼續挑戰下一題吧 💪"
+    ];
+
+    let currentIndex = 0;
+
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        document.getElementById("questionArea").innerHTML = `
+            <div class="question-box">
+                <strong>題目：</strong> ${q.def}
+                <br><br>
+                <strong>中文提示：</strong> ${q.zh}
+                <br><br>
+                <select id="answerSelect">
+                    <option value="">-- 請選擇英文單字 --</option>
+                    <option value="pollution">pollution</option>
+                    <option value="wastewater">wastewater</option>
+                    <option value="landfill">landfill</option>
+                    <option value="filtration">filtration</option>
+                    <option value="biodegradation">biodegradation</option>
+                    <option value="effluent">effluent</option>
+                </select>
+            </div>
+        `;
+        document.getElementById("feedback").innerHTML = "";
+    }
+
+    function checkAnswer() {
+        const q = questions[currentIndex];
+        const userAns = document.getElementById("answerSelect").value;
+        const fb = document.getElementById("feedback");
+
+        if (!userAns) {
+            alert("請先選擇答案！");
+            return;
+        }
+
+        if (userAns === q.ans) {
+            const msg = encouragements[Math.floor(Math.random() * encouragements.length)];
+            fb.innerHTML = `<div class="feedback correct">✔ 正確！${msg}</div>`;
+        } else {
+            fb.innerHTML = `
+                <div class="feedback wrong">
+                    ✘ 答錯了！<br>
+                    正確答案是：<strong>${q.ans}</strong>
+                </div>
+            `;
+        }
+
+        document.getElementById("submitBtn").style.display = "none";
+        document.getElementById("nextBtn").style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex >= questions.length) {
+            document.getElementById("questionArea").innerHTML = `
+                <h2>全部題目完成！🎉</h2>
+                <p>你可以按重新開始再測驗一次！</p>
+            `;
+            document.getElementById("nextBtn").style.display = "none";
+            document.getElementById("resetBtn").style.display = "inline-block";
+            document.getElementById("feedback").innerHTML = "";
+            return;
+        }
+
+        renderQuestion();
+        document.getElementById("submitBtn").style.display = "inline-block";
+        document.getElementById("nextBtn").style.display = "none";
+    }
+
+    function resetQuiz() {
+        currentIndex = 0;
+        renderQuestion();
+        document.getElementById("submitBtn").style.display = "inline-block";
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("resetBtn").style.display = "none";
+        document.getElementById("feedback").innerHTML = "";
+    }
+
+    // 初始化
+    renderQuestion();
+
+    document.getElementById("submitBtn").onclick = checkAnswer;
+    document.getElementById("nextBtn").onclick = nextQuestion;
+    document.getElementById("resetBtn").onclick = resetQuiz;
+</script>
+
+</body>
+</html>
+

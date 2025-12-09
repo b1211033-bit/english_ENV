@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>環工系課程單字數位學習系統 - 六大單元</title>
+    <style>
+        /* 舒適暖色系（基於馬卡龍/大地色系） */
+        :root {
+            /* 主題色板 */
+            --primary-color: #ffd1dc; /* 馬卡龍粉/暖色調 (Header) */
+            --secondary-color: #a7d7c5; /* 馬卡龍綠/協調色 (Nav Background) */
+            --accent-color: #ff9aa2; /* 珊瑚紅/強調色 (Active Tab) */
+            --bg-light: #fffaf6; /* 柔和奶油背景 (Content Area) */
+            --bg-panel: #f7e6ff; /* 柔和紫/面板背景 (Main Container) */
+            --text-dark: #243b3b; /* 深灰綠文字 */
+            --text-muted: #6b6b6b;
+            
+            /* 通用樣式 */
+            --shadow-heavy: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+        }
+
+        /* 全局樣式 */
+        body {
+            font-family: 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        /* 主容器 */
+        #main-container {
+            max-width: 1600px; /* 增加寬度以容納六個選單 */
+            margin: 10px auto;
+            background-color: var(--bg-panel);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-heavy);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 標題 */
+        #header-bar {
+            background-color: var(--primary-color);
+            padding: 15px 25px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        #header-bar h1 {
+            margin: 0;
+            font-size: 26px;
+            color: var(--text-dark);
+        }
+
+        /* 菜單/選單列 */
+        #nav-menu {
+            display: flex;
+            justify-content: center;
+            background-color: var(--secondary-color);
+            padding: 0;
+            list-style: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            flex-wrap: wrap; 
+        }
+
+        .nav-item {
+            cursor: pointer;
+            padding: 12px 18px; /* 調整 padding 讓六個項目更緊湊 */
+            font-weight: 600;
+            transition: background-color 0.3s, color 0.3s;
+            color: var(--text-dark);
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
+            white-space: nowrap;
+        }
+        
+        /* 處理最後一項或換行後邊界問題 */
+        .nav-item:last-child {
+             border-right: none;
+        }
+
+        .nav-item:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .nav-item.active {
+            background-color: var(--accent-color);
+            color: white;
+            position: relative;
+            box-shadow: inset 0 -4px 0 white;
+        }
+
+        /* 內容區域 */
+        #content-area {
+            padding: 20px;
+            background-color: var(--bg-light);
+            min-height: 80vh; 
+        }
+
+        /* 內容區塊的共用樣式 */
+        .content-block {
+            display: none; 
+        }
+
+        /* 首頁歡迎區塊樣式 */
+        #home-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 70vh;
+        }
+        
+        #home-content h2 {
+            color: var(--accent-color);
+            font-size: 32px;
+        }
+        
+        /* Iframe 嵌入樣式 */
+        .iframe-container {
+            width: 100%;
+            border: none;
+            height: 1000px; /* 預設高度 */
+            background: white;
+            border-radius: var(--radius);
+        }
+
+        /* 響應式調整 */
+        @media (max-width: 1300px) {
+            .nav-item {
+                padding: 10px 15px;
+            }
+        }
+        @media (max-width: 900px) {
+            .nav-item {
+                flex-basis: 33%; /* 較小螢幕時每行顯示三個 */
+                text-align: center;
+                border-right: none;
+                margin: 5px 0;
+            }
+            #nav-menu {
+                 justify-content: space-around;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-container">
+        <header id="header-bar">
+            <h1>環工系課程單字數位學習系統</h1>
+        </header>
+
+        <nav>
+            <ul id="nav-menu">
+                <li class="nav-item" data-target="home">🏠 系統首頁</li>
+                <li class="nav-item" data-target="about">👨‍🏫 團隊介紹 (about.html)</li>
+                <li class="nav-item" data-target="air">☁️ 空氣汙染 (test1.html)</li>
+                <li class="nav-item" data-target="water">💧 水質汙染 (test2.html)</li>
+                <li class="nav-item" data-target="noise">🔊 噪音 (test3.html)</li>
+                <li class="nav-item" data-target="soil">🌱 土質汙染 (test4.html)</li>
+                <li class="nav-item" data-target="environment">🌍 環境介紹 (test5.html)</li>
+            </ul>
+        </nav>
+
+        <main id="content-area">
+            
+            <div id="home-content" class="content-block">
+                <h2>歡迎進入環工單字六大單元！</h2>
+                <div style="font-size: 5rem; margin: 20px 0; color: var(--secondary-color);">📚</div>
+                <p>本系統包含五大環境工程專業單字學習單元，以及團隊介紹：</p>
+                <ul style="text-align: left; font-size: 16px; color: var(--text-dark);">
+                    <li>**團隊介紹 (about.html)**：認識教材製作團隊。</li>
+                    <li>**空氣汙染 (test1.html)**：選擇題模式。</li>
+                    <li>**水質汙染 (test2.html)**：連連看遊戲。</li>
+                    <li>**噪音 (test3.html)**：聖誕主題測驗。</li>
+                    <li>**土質汙染 (test4.html)**：電玩風格填空挑戰。</li>
+                    <li>**環境介紹 (test5.html)**：基礎配合題練習。</li>
+                </ul>
+                <p style="font-size: 14px; margin-top: 30px; color: var(--text-muted);">
+                    
+
+[Image of environmental engineering components like an air filter, water treatment plant, and soil sample]
+
+                    請點擊上方導航欄，開始你的學習旅程！
+                </p>
+            </div>
+            
+            <div id="about-content" class="content-block">
+                <iframe src="about.html" class="iframe-container" title="團隊介紹"></iframe>
+            </div>
+
+            <div id="air-content" class="content-block">
+                <iframe src="test1.html" class="iframe-container" title="空氣污染單字測驗"></iframe>
+            </div>
+
+            <div id="water-content" class="content-block">
+                <iframe src="test2.html" class="iframe-container" title="水質污染單字測驗"></iframe>
+            </div>
+
+            <div id="noise-content" class="content-block">
+                <iframe src="test3.html" class="iframe-container" title="噪音課程單字測驗"></iframe>
+            </div>
+            
+            <div id="soil-content" class="content-block">
+                <iframe src="test4.html" class="iframe-container" title="土質汙染單字測驗"></iframe>
+            </div>
+            
+            <div id="environment-content" class="content-block">
+                <iframe src="test5.html" class="iframe-container" title="環境介紹內容"></iframe>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const navItems = document.querySelectorAll('.nav-item');
+        const contentBlocks = document.querySelectorAll('.content-block');
+
+        // 預設顯示首頁
+        showContent('home');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const targetId = this.dataset.target;
+                showContent(targetId);
+            });
+        });
+
+        /**
+         * 根據 targetId 顯示對應的內容區塊並更新選單狀態
+         * @param {string} targetId - 目標內容區塊的 ID (如: 'home', 'about', 'air')
+         */
+        function showContent(targetId) {
+            // 隱藏所有內容區塊
+            contentBlocks.forEach(block => {
+                block.style.display = 'none';
+            });
+
+            // 移除所有選單的 active 類
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // 顯示目標內容區塊 (處理 home 與其他 iframe 內容)
+            const targetContent = document.getElementById(targetId + '-content');
+            if (targetContent) {
+                // 如果目標是帶有 iframe 的內容區塊
+                targetContent.style.display = 'block';
+            } else if (targetId === 'home') {
+                // 處理首頁 (home-content 樣式為 flex)
+                document.getElementById('home-content').style.display = 'flex';
+            }
+
+            // 設置選單為 active 狀態
+            const activeNavItem = document.querySelector(`.nav-item[data-target="${targetId}"]`);
+            if (activeNavItem) {
+                activeNavItem.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

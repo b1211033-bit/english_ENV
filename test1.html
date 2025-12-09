@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>空氣污染基本單字練習 — 英文選擇題</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --accent1:#0ea5a6;
+      --accent2:#06b6d4;
+      --accent3:#7c3aed;
+      --muted:#6b7280;
+      --correct:#16a34a;
+      --wrong:#dc2626;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Noto Sans TC", Inter, system-ui;
+      background: linear-gradient(180deg, var(--bg), #eef2ff);
+      padding:24px;
+      color:#111;
+    }
+    .app{
+      max-width:1000px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:1fr 350px;
+      gap:20px;
+    }
+    .panel{
+      background:var(--card);
+      border-radius:16px;
+      padding:20px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+    h1{ margin:0 0 8px; font-size:22px; }
+    .meta{ color:var(--muted); font-size:14px; }
+
+    .q-badge{
+      width:48px;height:48px; border-radius:12px;
+      background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      color:white; display:flex; align-items:center; justify-content:center;
+      font-size:20px; font-weight:700;
+      margin-bottom:10px;
+    }
+
+    .question-text{
+      font-size:20px;
+      font-weight:600;
+      background:rgba(124,58,237,0.08);
+      padding:16px; border-radius:12px;
+      line-height:1.6;
+    }
+
+    .choices{ margin-top:16px; display:grid; gap:10px; }
+    .choice{
+      padding:12px;
+      background:var(--glass);
+      border-radius:10px;
+      cursor:pointer;
+      display:flex; align-items:center;
+      gap:8px;
+      transition:0.15s;
+      border:1px solid transparent;
+    }
+    .choice:hover{
+      transform:translateY(-3px);
+      box-shadow:0 8px 20px rgba(0,0,0,0.05);
+    }
+    .choice.correct{
+      border-color:var(--correct);
+      background:rgba(16,185,129,0.1);
+    }
+    .choice.wrong{
+      border-color:var(--wrong);
+      background:rgba(220,38,38,0.08);
+    }
+
+    .explain{
+      margin-top:16px;
+      padding:14px;
+      border-radius:10px;
+      background:white;
+      border:1px solid #e5e7eb;
+      font-size:17px;   /* 字體加大 */
+      line-height:1.6;
+      color:#444;
+      min-height:60px;
+    }
+
+    .side{
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    .card{
+      padding:16px;
+      border-radius:12px;
+      background:linear-gradient(135deg,rgba(14,165,166,0.04),rgba(124,58,237,0.03));
+      box-shadow:0 4px 14px rgba(0,0,0,0.05);
+    }
+    .btn{
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      font-weight:700;
+      cursor:pointer;
+      background:linear-gradient(90deg,var(--accent2),var(--accent1));
+      color:white;
+    }
+    .btn.ghost{
+      background:transparent;
+      color:var(--muted);
+      border:1px dashed #ccc;
+    }
+
+    .progress{
+      height:10px;background:#eee;border-radius:999px;margin-top:8px;overflow:hidden;
+    }
+    .progress i{
+      display:block;height:100%;width:0%;
+      background:linear-gradient(90deg,var(--accent1),var(--accent3));
+      transition:0.3s;
+    }
+
+    @media(max-width:900px){
+      .app{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Left: Questions Panel -->
+  <section class="panel">
+    <h1>空氣污染 — 英文單字選擇題</h1>
+    <div class="meta">題目：中文定義 → 選出正確英文單字</div>
+
+    <div class="q-badge" id="qNumber">1</div>
+
+    <div class="question-text" id="questionText">loading...</div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="explain" id="feedback">請選擇答案開始作答。</div>
+  </section>
+
+  <!-- Right: Stats Panel -->
+  <aside class="side">
+    <div class="card">
+      <div style="font-weight:700;font-size:18px" id="score">分數：0 / 0</div>
+      <div id="progressText" style="font-size:14px;color:var(--muted)">第 0 / 0 題</div>
+
+      <div class="progress"><i id="progressBar"></i></div>
+
+      <div style="margin-top:10px;display:flex;gap:10px;">
+        <button class="btn" id="nextBtn">下一題 ▶</button>
+        <button class="btn ghost" id="resetBtn">重設</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700">提示：</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:6px;">
+        題目提供「中文定義」，請從選項中找出正確的英文單字。  
+        答錯會顯示正確答案與詳細中文說明。
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  // ===== 10 題空污相關單字（中文題目 / 英文選項） =====
+  const vocab = [
+    {
+      question: "指空氣中懸浮的極小固體或液體微粒，例如 PM2.5。",
+      choices: ["particulate", "particle", "particular", "partial"],
+      answer: "particulate",
+      explain: "particulate 指懸浮微粒，常見於 air particulate matter（PM）。"
+    },
+    {
+      question: "指污染物或氣體由來源排放至環境的過程或量。",
+      choices: ["emission", "permission", "mission", "submission"],
+      answer: "emission",
+      explain: "emission 在空污科學中用於表示污染物排放量或排放行為。"
+    },
+    {
+      question: "指介於液體與氣體之間，由微小液滴或固體懸浮形成的系統，例如霧、煙。",
+      choices: ["aerosol", "erosion", "air sole", "aerial"],
+      answer: "aerosol",
+      explain: "aerosol 是氣溶膠，與空氣品質、傳輸與化學反應密切相關。"
+    },
+    {
+      question: "指污染物在大氣中因風或湍流而擴散、稀釋的過程。",
+      choices: ["dispersion", "discussion", "dispersal", "depression"],
+      answer: "dispersion",
+      explain: "dispersion 指污染物擴散，是空氣品質模型的重要概念。"
+    },
+    {
+      question: "由煙霧與霧結合，會降低能見度並造成健康危害的大氣污染現象。",
+      choices: ["smog", "smock", "smug", "slug"],
+      answer: "smog",
+      explain: "smog 是 smoke + fog 的組合詞，意指煙霧或霧霾。"
+    },
+    {
+      question: "指工廠用來排放廢氣的煙囪或排放塔。",
+      choices: ["stack", "stake", "stick", "stalk"],
+      answer: "stack",
+      explain: "stack 多指工業煙囪，常用於排放與擴散模型。"
+    },
+    {
+      question: "指對空氣品質或污染物濃度進行的監測與量測行為。",
+      choices: ["monitoring", "mounting", "monstering", "monotoring"],
+      answer: "monitoring",
+      explain: "air quality monitoring 指空氣品質監測。"
+    },
+    {
+      question: "空氣或氣體在空間中交換、流通的過程或設備。",
+      choices: ["ventilation", "variation", "validation", "veneration"],
+      answer: "ventilation",
+      explain: "ventilation 指通風、換氣，是室內空品的重要因素。"
+    },
+    {
+      question: "指物質與氧發生化學反應的過程，許多空氣化學反應屬此類型。",
+      choices: ["oxidation", "obligation", "orientation", "operation"],
+      answer: "oxidation",
+      explain: "oxidation 常見於臭氧生成、VOC 轉化等大氣化學。"
+    },
+    {
+      question: "指通風口、排氣孔或排出氣體的動作。",
+      choices: ["vent", "rent", "bend", "venti"],
+      answer: "vent",
+      explain: "vent 可指排氣孔或排放氣體，使空氣能排出或交換。"
+    }
+  ];
+
+  // ===== 主程式 =====
+  let questions = [];
+  let current = 0;
+  let score = 0;
+
+  const qNumberEl = document.getElementById("qNumber");
+  const questionTextEl = document.getElementById("questionText");
+  const choicesEl = document.getElementById("choices");
+  const feedbackEl = document.getElementById("feedback");
+  const scoreEl = document.getElementById("score");
+  const progressTextEl = document.getElementById("progressText");
+  const progressBarEl = document.getElementById("progressBar");
+  const nextBtn = document.getElementById("nextBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  function shuffle(a){
+    return a.map(v=>v).sort(()=>Math.random()-0.5);
+  }
+
+  function init(){
+    questions = shuffle(vocab);
+    current = 0;
+    score = 0;
+    render();
+  }
+
+  function render(){
+    const q = questions[current];
+    qNumberEl.textContent = current + 1;
+    questionTextEl.textContent = q.question;
+    choicesEl.innerHTML = "";
+    feedbackEl.textContent = "請選擇答案開始作答。";
+
+    shuffle(q.choices).forEach((c,i)=>{
+      const div = document.createElement("div");
+      div.className = "choice";
+      div.dataset.val = c;
+      div.innerHTML = `<strong>${String.fromCharCode(65+i)}.</strong> ${c}`;
+      div.onclick = () => select(div, q);
+      choicesEl.appendChild(div);
+    });
+
+    scoreEl.textContent = `分數：${score} / ${vocab.length}`;
+    progressTextEl.textContent = `第 ${current+1} / ${vocab.length} 題`;
+    progressBarEl.style.width = `${(current)/vocab.length*100}%`;
+  }
+
+  function select(div, q){
+    const val = div.dataset.val;
+
+    [...choicesEl.children].forEach(el=>{
+      el.style.pointerEvents = "none";
+      if(el.dataset.val === q.answer) el.classList.add("correct");
+    });
+
+    if(val === q.answer){
+      div.classList.add("correct");
+      score++;
+      feedbackEl.innerHTML = `<strong style="color:var(--correct)">正確 ✔</strong><br>${q.explain}`;
+    } else {
+      div.classList.add("wrong");
+      feedbackEl.innerHTML = `<strong style="color:var(--wrong)">答錯 ✗</strong><br>正確答案：<strong>${q.answer}</strong><br><br>${q.explain}`;
+    }
+
+    scoreEl.textContent = `分數：${score} / ${vocab.length}`;
+  }
+
+  nextBtn.onclick = ()=>{
+    if(current < vocab.length - 1){
+      current++;
+      render();
+    } else {
+      feedbackEl.innerHTML = `<strong>🎉 全部題目完成！</strong><br>你的最終分數：${score} / ${vocab.length}`;
+      progressBarEl.style.width = "100%";
+    }
+  };
+
+  resetBtn.onclick = init;
+
+  init();
+</script>
+
+</body>
+</html>

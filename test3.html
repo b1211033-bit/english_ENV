@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>環工系噪音課程 - 聖誕單字挑戰</title>
+    <style>
+        :root {
+            --xmas-red: #D42426;
+            --xmas-green: #2F5233;
+            --xmas-gold: #F1D547;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--xmas-green);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: url('https://www.transparenttextures.com/patterns/snow.png'); /* 簡單的雪花紋理 */
+        }
+
+        /* 雪花特效背景 */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snowflake {
+            position: absolute;
+            color: #fff;
+            font-size: 1em;
+            top: -10%;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+
+        /* 主容器 */
+        #app-container {
+            background-color: var(--card-bg);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+            border: 5px solid var(--xmas-red);
+        }
+
+        /* 頂部裝飾 */
+        .header-deco {
+            background-color: var(--xmas-red);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* 內容區域 */
+        .content-area {
+            padding: 30px;
+            text-align: center;
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            background-color: var(--xmas-green);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background-color: #1a3c1e;
+        }
+
+        .btn-secondary {
+            background-color: #888;
+        }
+
+        /* 題目區域色塊 */
+        .question-block {
+            background-color: #e3f2fd;
+            border-left: 5px solid var(--xmas-green);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        /* 選項網格 */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--xmas-green);
+            background-color: #f1f8f3;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* 答題狀態樣式 */
+        .correct-bg {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+        }
+
+        .wrong-bg {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+
+        .translation-text {
+            display: block;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* 反饋區域 */
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .feedback-wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* 進度條 */
+        .progress-bar-container {
+            width: 100%;
+            background-color: #eee;
+            height: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--xmas-gold);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* 結果畫面特效層 */
+        #effect-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        /* 雷雨特效 class */
+        .thunder-storm {
+            animation: flash 2s infinite;
+            background-image: linear-gradient(to bottom, #000000, #434343);
+        }
+        
+        .rain {
+            position: fixed;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/rain.png');
+            animation: rain 0.5s linear infinite;
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes flash {
+            0%, 90%, 100% { background-color: #000; }
+            92%, 96% { background-color: #444; }
+            94%, 98% { background-color: #fff; }
+        }
+        
+        @keyframes rain {
+            from { background-position: 0 0; }
+            to { background-position: 0 100px; }
+        }
+
+        /* 隱藏/顯示控制 */
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="snow-container" class="snow-container"></div>
+    
+    <canvas id="effect-overlay"></canvas>
+    <div id="rain-overlay" class="hidden"></div>
+
+    <div id="app-container">
+        <div class="header-deco">
+            🎄 Noise Control Vocabulary 🎄
+        </div>
+
+        <div id="start-screen" class="content-area">
+            <h2>環工系噪音課程單字測驗</h2>
+            <p>共 10 題，準備好挑戰了嗎？</p>
+            <p style="color: var(--xmas-red); font-weight: bold;">聖誕特別版</p>
+            <button class="btn" onclick="startQuiz()">開始測驗</button>
+        </div>
+
+        <div id="quiz-screen" class="content-area hidden">
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div style="text-align: right; font-size: 0.9rem; margin-bottom: 5px;">
+                Question <span id="current-q-num">1</span>/10
+            </div>
+            
+            <div class="question-block" id="question-text">
+                題目載入中...
+            </div>
+
+            <div class="options-grid" id="options-container">
+                </div>
+
+            <div id="feedback-box" class="feedback-area"></div>
+
+            <button id="next-btn" class="btn hidden" onclick="nextQuestion()">下一題</button>
+        </div>
+
+        <div id="result-screen" class="content-area hidden">
+            <h2 id="result-title">測驗結束!</h2>
+            <div id="result-icon" style="font-size: 5rem; margin: 20px 0;"></div>
+            <p style="font-size: 1.5rem;">你的成績：<span id="final-score" style="color:var(--xmas-red); font-weight:bold;"></span> / 10</p>
+            <p id="result-message"></p>
+            
+            <hr style="margin: 20px 0; border: 1px dashed #ccc;">
+            
+            <button class="btn" onclick="restartQuiz()">再試一次</button>
+            <button class="btn btn-secondary" onclick="endQuiz()">結束</button>
+        </div>
+        
+        <div id="end-screen" class="content-area hidden">
+            <h2>感謝您的參與</h2>
+            <p>Merry Christmas & Happy New Year!</p>
+            <div style="font-size: 4rem;">🎅</div>
+        </div>
+    </div>
+
+    <script>
+        // --- 資料庫：環工噪音單字 ---
+        const questionPool = [
+            { chinese: "噪音", english: "Noise" },
+            { chinese: "分貝", english: "Decibel" },
+            { chinese: "頻率", english: "Frequency" },
+            { chinese: "振動", english: "Vibration" },
+            { chinese: "聲壓", english: "Sound Pressure" },
+            { chinese: "麥克風", english: "Microphone" },
+            { chinese: "絕緣 / 隔音", english: "Insulation" },
+            { chinese: "吸音", english: "Absorption" },
+            { chinese: "屏障", english: "Barrier" },
+            { chinese: "振幅", english: "Amplitude" },
+            { chinese: "共振", english: "Resonance" },
+            { chinese: "頻譜", english: "Spectrum" },
+            { chinese: "波長", english: "Wavelength" },
+            { chinese: "聲學", english: "Acoustics" }
+        ];
+
+        // --- 狀態變數 ---
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswering = true; // 是否正在答題狀態
+
+        // --- 初始化雪花 ---
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            for(let i=0; i<30; i++) {
+                const snow = document.createElement('div');
+                snow.innerHTML = '❄';
+                snow.className = 'snowflake';
+                snow.style.left = Math.random() * 100 + '%';
+                snow.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                snow.style.opacity = Math.random();
+                snow.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snow.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(snow);
+            }
+        }
+        createSnow();
+
+        // --- 遊戲邏輯 ---
+
+        function startQuiz() {
+            // 重置變數
+            score = 0;
+            currentIndex = 0;
+            document.body.className = ''; // 清除雷雨特效
+            document.getElementById('rain-overlay').classList.add('hidden');
+            
+            // 隨機選取10題
+            let shuffled = [...questionPool].sort(() => 0.5 - Math.random());
+            currentQuestions = shuffled.slice(0, 10);
+            
+            // UI 切換
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = currentQuestions[currentIndex];
+            const qText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackBox = document.getElementById('feedback-box');
+            const nextBtn = document.getElementById('next-btn');
+            
+            // 更新進度與題目
+            document.getElementById('current-q-num').innerText = currentIndex + 1;
+            document.getElementById('progress-bar').style.width = `${((currentIndex) / 10) * 100}%`;
+            
+            qText.innerText = q.chinese;
+            feedbackBox.style.display = 'none';
+            feedbackBox.className = 'feedback-area';
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            
+            // 產生選項 (1個正確 + 3個錯誤)
+            let options = [q];
+            let distractors = questionPool.filter(i => i.english !== q.english)
+                                          .sort(() => 0.5 - Math.random())
+                                          .slice(0, 3);
+            options = options.concat(distractors).sort(() => 0.5 - Math.random());
+            
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<strong>${opt.english}</strong><span class="translation-text hidden">(${opt.chinese})</span>`;
+                btn.onclick = () => checkAnswer(opt, q, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct, btnElement) {
+            const allBtns = document.querySelectorAll('.option-btn');
+            const feedbackBox = document.getElementById('feedback-box');
+            const nextBtn = document.getElementById('next-btn');
+
+            // 1. 鎖定所有按鈕並顯示中文翻譯
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.querySelector('.translation-text').classList.remove('hidden');
+                
+                // 標記正確答案的按鈕 (綠色)
+                if (btn.innerText.includes(correct.english)) {
+                    btn.classList.add('correct-bg');
+                }
+            });
+
+            // 2. 判斷對錯
+            if (selected.english === correct.english) {
+                score++;
+                feedbackBox.innerText = "答對了！ Great Job!";
+                feedbackBox.classList.add('feedback-correct');
+            } else {
+                btnElement.classList.add('wrong-bg'); // 標記按錯的按鈕 (紅色)
+                feedbackBox.innerHTML = `答錯囉！<br>正確答案是：${correct.english} (${correct.chinese})`;
+                feedbackBox.classList.add('feedback-wrong');
+            }
+
+            feedbackBox.style.display = 'block';
+            nextBtn.classList.remove('hidden');
+            
+            // 更新進度條
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / 10) * 100}%`;
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < 10) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const scoreDisplay = document.getElementById('final-score');
+            const msgDisplay = document.getElementById('result-message');
+            const iconDisplay = document.getElementById('result-icon');
+            const canvas = document.getElementById('effect-overlay');
+            
+            scoreDisplay.innerText = score;
+            canvas.style.display = 'none'; // 重置 canvas
+
+            // 根據分數觸發特效
+            if (score === 10) {
+                // 煙火
+                iconDisplay.innerText = "🎆";
+                msgDisplay.innerText = "太完美了！環工系學霸！";
+                launchFireworks();
+            } else if (score >= 6) {
+                // 笑臉
+                iconDisplay.innerText = "😊";
+                msgDisplay.innerText = "表現不錯喔！繼續保持！";
+            } else if (score >= 1) {
+                // 加油
+                iconDisplay.innerText = "💪";
+                msgDisplay.innerText = "加油！再多複習一下噪音單字吧！";
+            } else {
+                // 0分 大雷雨
+                iconDisplay.innerText = "⛈️";
+                msgDisplay.innerText = "Oh no... 看來你需要重新上課了！";
+                triggerThunderStorm();
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        function endQuiz() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.body.className = ''; // 清除雷雨
+            document.getElementById('rain-overlay').classList.add('hidden');
+            document.getElementById('effect-overlay').style.display = 'none';
+        }
+
+        // --- 特效實作 ---
+
+        // 1. 雷雨特效
+        function triggerThunderStorm() {
+            document.body.classList.add('thunder-storm');
+            const rain = document.getElementById('rain-overlay');
+            rain.classList.remove('hidden');
+            rain.classList.add('rain');
+        }
+
+        // 2. 簡易煙火特效 (Canvas)
+        function launchFireworks() {
+            const canvas = document.getElementById('effect-overlay');
+            canvas.style.display = 'block';
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            let particles = [];
+            
+            function Particle(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+                this.draw = function() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2, false);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                    ctx.restore();
+                };
+                this.update = function() {
+                    this.x += this.velocity.x;
+                    this.y += this.velocity.y;
+                    this.alpha -= 0.01;
+                };
+            }
+
+            function animate() {
+                if(canvas.style.display === 'none') return;
+                requestAnimationFrame(animate);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // 拖影效果，但在透明背景下會變暗，這裡稍微取捨
+                ctx.clearRect(0, 0, canvas.width, canvas.height); // 清除畫布
+                
+                particles.forEach((particle, index) => {
+                    if (particle.alpha > 0) {
+                        particle.update();
+                        particle.draw();
+                    } else {
+                        particles.splice(index, 1);
+                    }
+                });
+            }
+
+            function explode(x, y) {
+                const colors = ['#ff0000', '#00ff00', '#ffff00', '#00ffff', '#ff00ff'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 50; i++) {
+                    particles.push(new Particle(x, y, color));
+                }
+            }
+
+            // 自動施放幾發煙火
+            let fireworksInterval = setInterval(() => {
+                if(document.getElementById('result-screen').classList.contains('hidden')) {
+                    clearInterval(fireworksInterval);
+                    return;
+                }
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height * 0.5;
+                explode(x, y);
+            }, 800);
+
+            animate();
+        }
+
+    </script>
+</body>
+</html>

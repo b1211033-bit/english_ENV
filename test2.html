@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>英文單字連連看 — 水質污染基本單字（馬卡龍配色）</title>
+  <style>
+    :root{
+      /* 馬卡龍舒適配色 */
+      --bg: #fffaf6;            /* 柔和奶油 */
+      --header: #a7d7c5;        /* 馬卡龍綠 */
+      --board: #f7e6ff;         /* 馬卡龍紫 */
+      --panel: #fff1d6;         /* 馬卡龍杏 */
+      --card: #ffffff;          /* 卡片白 */
+      --accent: #ffd1dc;        /* 馬卡龍粉 */
+      --success: #a8e6cf;       /* 成功綠 */
+      --danger: #ff9aa2;        /* 錯誤紅 */
+      --text: #243b3b;
+      --muted: #6b6b6b;
+      --radius: 14px;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:var(--text)}
+    header{background:var(--header);color:var(--text);padding:18px 20px;border-bottom-left-radius:18px;border-bottom-right-radius:18px;display:flex;align-items:center;justify-content:space-between}
+    header h1{font-size:18px;margin:0}
+    .container{display:grid;grid-template-columns:1fr 360px;gap:18px;padding:22px;max-width:1200px;margin:18px auto}
+    .left{background:var(--board);padding:18px;border-radius:18px;min-height:480px;box-shadow:0 8px 20px rgba(36,59,59,0.06)}
+    .right{background:var(--panel);padding:16px;border-radius:18px}
+    .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+    .btn{background:var(--card);border:none;padding:9px 14px;border-radius:12px;cursor:pointer;box-shadow:0 6px 14px rgba(36,59,59,0.06);font-weight:600}
+    .btn.small{padding:6px 10px;font-size:13px}
+    .btn.active{outline:3px solid rgba(168,230,207,0.25)}
+    .board-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .card{background:var(--card);padding:14px;border-radius:12px;min-height:72px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;border:2px solid transparent;box-shadow:0 6px 18px rgba(3,51,68,0.04);font-weight:700;position:relative}
+    .card.hidden{visibility:hidden}
+    .card.selected{transform:translateY(-6px);box-shadow:0 12px 24px rgba(36,59,59,0.08)}
+    .card.matched{background:linear-gradient(90deg,var(--success),#ffffff);border:2px solid rgba(168,230,207,0.3)}
+    .status{display:flex;gap:8px;align-items:center;margin-top:14px}
+    .badge{background:var(--card);padding:8px 10px;border-radius:10px;box-shadow:0 4px 10px rgba(36,59,59,0.04);font-weight:600}
+    .info-title{font-weight:800;margin-bottom:8px}
+    .explain{background:linear-gradient(180deg,#fff,#fff7f0);padding:12px;border-radius:12px;min-height:140px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+
+    /* 補間動畫：錯誤叉叉、鼓勵貼圖 */
+    .overlay-x, .overlay-sticker{position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+    .overlay-x svg{width:84px;height:84px;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.12))}
+    .overlay-sticker img{width:120px;height:120px}
+
+    @keyframes popIn {
+      0%{transform:translate(-50%,-50%) scale(0.6);opacity:0}
+      60%{transform:translate(-50%,-50%) scale(1.08);opacity:1}
+      100%{transform:translate(-50%,-50%) scale(1);opacity:1}
+    }
+    @keyframes floatUp {
+      0%{transform:translate(-50%,-20px) scale(0.95);opacity:1}
+      100%{transform:translate(-50%,-80px) scale(0.9);opacity:0}
+    }
+    .show-pop{animation:popIn 420ms cubic-bezier(.2,.9,.3,1) forwards}
+    .show-float{animation:floatUp 900ms ease-out forwards}
+
+    /* responsive */
+    @media (max-width:920px){.container{grid-template-columns:1fr;}.right{order:2}.left{order:1}.board-grid{grid-template-columns:repeat(3,1fr);}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>英文單字連連看 — 水質污染基本單字</h1>
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)">
+      <div>出題方向</div>
+      <button id="dirEngToChi" class="btn small active">英 → 中</button>
+      <button id="dirChiToEng" class="btn small">中 → 英</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="left">
+      <div class="toolbar">
+        <button id="newGame" class="btn">重新洗牌</button>
+        <button id="showAnswers" class="btn">顯示答案</button>
+        <div style="flex:1"></div>
+        <div style="font-size:13px;color:var(--muted)">配色風格：馬卡龍（舒適）</div>
+      </div>
+
+      <div class="board-grid" id="board"></div>
+
+      <div class="status">
+        <div class="badge">已配對: <span id="matchedCount">0</span></div>
+        <div class="badge">嘗試次數: <span id="tries">0</span></div>
+        <div class="badge" id="feedback" style="min-width:200px">提示訊息會顯示在這裡</div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="info-title">單字說明 / 解釋</div>
+      <div class="explain" id="explain">
+        請在左側選擇兩張卡片做配對。答對會跳出鼓勵貼圖並顯示說明；答錯會出現紅色叉叉提示並告知正確答案。
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(0,0,0,0.06)">
+      <div style="font-size:13px;color:var(--muted)">
+        使用說明：點選任兩張卡片配對。你可在右上切換「英→中」或「中→英」。此靜態頁面可直接放入 LMS 或當作課堂教材。
+      </div>
+    </aside>
+  </main>
+
+  <!-- 錯誤叉叉與鼓勵貼圖的 DOM（動態移動位置並用 JS 控制） -->
+  <div id="overlayX" class="overlay-x" style="display:none">
+    <!-- simple X SVG -->
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="var(--danger)" opacity="0.95" />
+      <path d="M30 30 L70 70 M70 30 L30 70" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <div id="overlaySticker" class="overlay-sticker" style="display:none">
+    <!-- inline SVG sticker (smiling sun-like sticker) -->
+    <img alt="sticker" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23fff' stop-opacity='0.2'/><stop offset='1' stop-color='%23ffd1dc'/></linearGradient></defs><g><circle cx='120' cy='120' r='100' fill='%23fff799' stroke='%23ffb3b3' stroke-width='6'/><circle cx='78' cy='100' r='10' fill='%2324343b'/><circle cx='162' cy='100' r='10' fill='%2324343b'/><path d='M70 150 Q120 190 170 150' stroke='%2324343b' stroke-width='8' fill='none' stroke-linecap='round'/><g transform='translate(120,20)'><circle cx='0' cy='0' r='8' fill='%23ffd1dc'/></g></g></svg>" />
+  </div>
+
+  <footer style="text-align:center;color:var(--muted);padding:18px 0">開發：數位學系範例教材 • 可修改詞庫與配色</footer>
+
+  <script>
+    /* 詞庫 */
+    const WORDS = [
+      {eng:'pollutant', chi:'污染物', explain:'任何導致環境品質下降的物質或能量，例如化學物質或微生物。', explain_en:'Any substance that makes the environment harmful or unsafe.'},
+      {eng:'contamination', chi:'污染/受汙染', explain:'物質進入水體並改變其自然狀態或使其不適合使用。', explain_en:'The introduction of undesired substances into water.'},
+      {eng:'dissolved oxygen', chi:'溶氧', explain:'水中以溶解形式存在的氧，是水生生物呼吸所需。', explain_en:'The amount of oxygen dissolved in water, vital for aquatic life.'},
+      {eng:'biochemical oxygen demand (BOD)', chi:'生化需氧量 (BOD)', explain:'衡量水樣中有機物分解時所需氧量的指標，BOD 高代表污染程度高。', explain_en:'A measure of organic pollution by the oxygen required for decomposition.'},
+      {eng:'turbidity', chi:'混濁度', explain:'水中懸浮顆粒造成的渾濁程度，會影響光穿透與生態。', explain_en:'Cloudiness of water caused by suspended particles.'},
+      {eng:'effluent', chi:'廢水排放', explain:'從工廠或處理廠排出到環境的處理過程後的水體。', explain_en:'Discharged wastewater from industrial or treatment sources.'},
+      {eng:'sewage', chi:'污水/汙水', explain:'含有人類廢棄物的生活或工業廢水。', explain_en:'Wastewater from households and industries.'},
+      {eng:'algae bloom', chi:'水華/藻華', explain:'水中藻類大量繁殖，常因養分過多導致，會耗氧並產生毒素。', explain_en:'Rapid algal growth often caused by excess nutrients.'},
+      {eng:'pH', chi:'酸鹼值', explain:'量測水的酸鹼程度，決定許多化學與生物過程。', explain_en:'Measure of acidity or alkalinity of water.'},
+      {eng:'heavy metals', chi:'重金屬', explain:'如鉛、汞、鎘等，在水中累積會造成毒性與生物富集。', explain_en:'Metals like Pb, Hg, Cd that are toxic and bioaccumulative.'},
+      {eng:'sediment', chi:'沉積物', explain:'來自土壤或侵蝕的固體顆粒，會沉積在水體底部。', explain_en:'Solid particles transported and deposited in water bodies.'},
+      {eng:'nitrate', chi:'硝酸鹽', explain:'一種含氮化合物，過量會造成富營養化與水質問題。', explain_en:'Nitrogen compound that in excess causes eutrophication.'}
+    ];
+
+    /* state */
+    let direction = 'E2C';
+    let cards = [];
+    let firstPick = null, secondPick = null;
+    let matched = new Set();
+    let tries = 0; let matchedCount = 0;
+
+    const boardEl = document.getElementById('board');
+    const dirEngBtn = document.getElementById('dirEngToChi');
+    const dirChiBtn = document.getElementById('dirChiToEng');
+    const newBtn = document.getElementById('newGame');
+    const showBtn = document.getElementById('showAnswers');
+    const feedback = document.getElementById('feedback');
+    const explain = document.getElementById('explain');
+    const triesEl = document.getElementById('tries');
+    const matchedEl = document.getElementById('matchedCount');
+    const overlayX = document.getElementById('overlayX');
+    const overlaySticker = document.getElementById('overlaySticker');
+
+    function makeCards(){
+      cards = [];
+      WORDS.forEach((w, idx)=>{
+        cards.push({id:idx+'-eng', text:w.eng, pairId:idx, side:'eng'});
+        cards.push({id:idx+'-chi', text:w.chi, pairId:idx, side:'chi'});
+      });
+      shuffle(cards);
+    }
+    function shuffle(array){ for(let i=array.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [array[i],array[j]]=[array[j],array[i]]; } }
+
+    function renderBoard(){
+      boardEl.innerHTML='';
+      cards.forEach(c=>{
+        const el = document.createElement('div');
+        el.className='card';
+        el.id=c.id;
+        el.textContent = c.text;
+        el.addEventListener('click', ()=>onCardClick(c, el));
+        boardEl.appendChild(el);
+      });
+      firstPick = null; secondPick = null; matched.clear(); tries=0; matchedCount=0;
+      triesEl && (triesEl.textContent = '0'); matchedEl.textContent='0'; feedback.textContent='選兩張卡配對，答對會跳出鼓勵貼圖；答錯會顯示紅色叉叉。';
+      explain.innerHTML = '請在左側選擇兩張卡片做配對。';
+    }
+
+    function onCardClick(card, el){
+      if(matched.has(card.id)) return; if(firstPick && firstPick.card.id===card.id) return;
+      if(!firstPick){ firstPick={card,el}; el.classList.add('selected'); return; }
+      if(!secondPick){ secondPick={card,el}; el.classList.add('selected'); tries++; updateTries(); checkMatch(); }
+    }
+
+    function updateTries(){ document.getElementById('tries').textContent = tries; }
+
+    function checkMatch(){
+      const a = firstPick.card, b = secondPick.card;
+      const isMatch = (a.pairId===b.pairId && a.side!==b.side);
+      if(isMatch){
+        matched.add(a.id); matched.add(b.id); matchedCount += 1; matchedEl.textContent = matchedCount;
+        firstPick.el.classList.add('matched'); secondPick.el.classList.add('matched');
+        // show explanation
+        const w = WORDS[a.pairId];
+        if(direction==='E2C') explain.innerHTML = `<strong>${w.eng} — ${w.chi}</strong><br>${w.explain}`;
+        else explain.innerHTML = `<strong>${w.chi} — ${w.eng}</strong><br>${w.explain_en}`;
+        feedback.textContent = '答對！很棒！';
+        // show sticker near center of the two cards
+        showStickerOverElements(firstPick.el, secondPick.el);
+        setTimeout(()=>{ firstPick.el.classList.add('hidden'); secondPick.el.classList.add('hidden'); clearPicks(); if(matched.size===cards.length){ feedback.textContent = `全部配對完成！共嘗試 ${tries} 次。`;} },600);
+      } else {
+        // wrong: show red X at midpoint
+        feedback.textContent = '答錯，請再試一次。系統會顯示正確配對。';
+        const aCorrect = (a.side==='eng') ? `${a.text} → ${WORDS[a.pairId].chi}` : `${a.text} → ${WORDS[a.pairId].eng}`;
+        const bCorrect = (b.side==='eng') ? `${b.text} → ${WORDS[b.pairId].chi}` : `${b.text} → ${WORDS[b.pairId].eng}`;
+        explain.innerHTML = `<strong>正確配對：</strong><br>${aCorrect}<br>${bCorrect}`;
+        showXBetweenElements(firstPick.el, secondPick.el);
+        setTimeout(()=>{ firstPick.el.classList.remove('selected'); secondPick.el.classList.remove('selected'); clearPicks(); },900);
+      }
+    }
+
+    function clearPicks(){ firstPick=null; secondPick=null; }
+
+    /* overlay helpers */
+    function getMidpoint(el1, el2){
+      const r1 = el1.getBoundingClientRect(); const r2 = el2.getBoundingClientRect();
+      return {x:(r1.left + r1.right + r2.left + r2.right)/4, y:(r1.top + r1.bottom + r2.top + r2.bottom)/4};
+    }
+    function showXBetweenElements(el1, el2){
+      const mp = getMidpoint(el1, el2);
+      overlayX.style.left = mp.x + 'px'; overlayX.style.top = mp.y + 'px';
+      overlayX.style.display = 'block'; overlayX.classList.remove('show-pop','show-float');
+      // animate
+      overlayX.classList.add('show-pop');
+      setTimeout(()=>{ overlayX.classList.remove('show-pop'); overlayX.classList.add('show-float'); },420);
+      setTimeout(()=>{ overlayX.style.display='none'; overlayX.classList.remove('show-float'); },1400);
+    }
+    function showStickerOverElements(el1, el2){
+      const mp = getMidpoint(el1, el2);
+      overlaySticker.style.left = mp.x + 'px'; overlaySticker.style.top = (mp.y - 20) + 'px';
+      overlaySticker.style.display = 'block'; overlaySticker.classList.remove('show-pop');
+      overlaySticker.classList.add('show-pop');
+      setTimeout(()=>{ overlaySticker.classList.remove('show-pop'); overlaySticker.style.display='none'; },1000);
+    }
+
+    // UI bindings
+    dirEngBtn.addEventListener('click', ()=>{ direction='E2C'; dirEngBtn.classList.add('active'); dirChiBtn.classList.remove('active'); renderBoard(); });
+    dirChiBtn.addEventListener('click', ()=>{ direction='C2E'; dirChiBtn.classList.add('active'); dirEngBtn.classList.remove('active'); renderBoard(); });
+    newBtn.addEventListener('click', ()=>{ makeCards(); renderBoard(); });
+    showBtn.addEventListener('click', ()=>{
+      let html = '<strong>全部答案：</strong><br><ol>';
+      WORDS.forEach(w=>{ html += `<li>${w.eng} — ${w.chi}：${w.explain}</li>`; }); html += '</ol>';
+      explain.innerHTML = html; feedback.textContent='已顯示全部答案。';
+    });
+
+    // init
+    makeCards(); renderBoard();
+
+    // small accessibility: Esc to clear picks
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ if(firstPick){ firstPick.el.classList.remove('selected'); firstPick=null;} if(secondPick){ secondPick.el.classList.remove('selected'); secondPick=null;} } });
+  </script>
+</body>
+</html>

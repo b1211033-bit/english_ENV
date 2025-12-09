@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>團隊介紹 - 數位學習教材</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        #team-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            padding: 40px 20px;
+        }
+
+        .member-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 300px;
+            text-align: center;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .member-photo img {
+            width: 100%;
+            height: 300px; /* 統一圖片高度以保持版面整潔 */
+            object-fit: cover; /* 確保圖片填滿容器但不變形 */
+            display: block; 
+            border-bottom: 3px solid #3498db;
+        }
+
+        .member-info {
+            padding: 15px;
+        }
+
+        .member-info h3 {
+            color: #3498db;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .member-info p {
+            margin: 5px 0;
+            line-height: 1.6;
+            text-align: left;
+            padding: 0 10px;
+        }
+
+        .role {
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌟 我們的團隊 🌟</h1>
+    </header>
+
+    <main id="team-container">
+        </main>
+
+    <footer>
+        <p>&copy; 數位學習系統團隊介紹</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. 定義團隊成員的資料 (學號作為 Key，確保與檔名一致)
+            const teamMembers = {
+                // 黃玟慈
+                'B1211033': { 
+                    name: '黃玟慈',
+                    role: '組長', // [cite: 1]
+                    department: '外文三', // [cite: 3]
+                    topic: '空汙（選擇題）', // [cite: 4]
+                    interest: '閱讀' // [cite: 5]
+                },
+                // 胡僑凌
+                'B1211008': {
+                    name: '胡僑凌',
+                    role: '組員', // [cite: 6]
+                    department: '外文三', // [cite: 8]
+                    topic: '水汙（連連看）', // [cite: 9]
+                    interest: '打排球、看動漫' // [cite: 10]
+                },
+                // 張儷馨
+                'B1211012': {
+                    name: '張儷馨',
+                    role: '組員', // [cite: 11]
+                    department: '外文三', // [cite: 13]
+                    topic: '噪音（選擇題）', // [cite: 14]
+                    interest: '唱歌、聽音樂、看音樂劇' // [cite: 15]
+                },
+                // 吳錦惠
+                'B1211041': {
+                    name: '吳錦惠',
+                    role: '組員', // [cite: 16]
+                    department: '外文三', // [cite: 18]
+                    topic: '環境介紹（配合題）', // [cite: 19]
+                    interest: '唱歌、吃東西、聽音樂' // [cite: 20]
+                },
+                // 楊程琳
+                'B1111016': {
+                    name: '楊程琳',
+                    role: '組員', // [cite: 21]
+                    department: '外文四', // [cite: 23]
+                    topic: '土質污染（填空題）、團隊介紹', // [cite: 24]
+                    interest: '吃美食、逛街、聽音樂' // [cite: 25]
+                },
+                // 鍾睿瑀
+                'B1111018': {
+                    name: '鍾睿瑀',
+                    role: '組員', // [cite: 26]
+                    department: '外文四', // [cite: 28]
+                    topic: '土質污染（填空題）、團隊介紹', // [cite: 29]
+                    interest: '吃美食、逛街、聽音樂' // [cite: 30]
+                }
+            };
+
+            const container = document.getElementById('team-container');
+
+            // 2. 遍歷團隊成員資料，動態生成 HTML 元素
+            Object.keys(teamMembers).forEach(studentId => {
+                const member = teamMembers[studentId];
+                
+                // 建立一個成員卡片容器
+                const card = document.createElement('div');
+                card.className = 'member-card';
+                
+                // 照片區塊 (照片在上)
+                const photoDiv = document.createElement('div');
+                photoDiv.className = 'member-photo';
+                
+                // **關鍵：確保照片檔名與學號一致**
+                const image = document.createElement('img');
+                image.src = `./${studentId}.jpg`; // 使用學號作為檔名
+                image.alt = `Photo of ${member.name}`;
+                
+                // 處理圖片載入失敗的情況，避免頁面空白
+                image.onerror = function() {
+                    this.onerror = null; // 避免無限迴圈
+                    this.src = 'placeholder.jpg'; // 可以替換成一個預設圖片路徑
+                    console.warn(`Warning: Image file not found for student ID: ${studentId}. Please ensure the file is named ${studentId}.jpg`);
+                };
+
+                photoDiv.appendChild(image);
+
+                // 自我介紹區塊 (自我介紹在下)
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'member-info';
+
+                // 姓名
+                const nameHeading = document.createElement('h3');
+                nameHeading.textContent = member.name;
+                infoDiv.appendChild(nameHeading);
+
+                // 角色 (組長/組員) 與系別
+                const roleSpan = document.createElement('span');
+                roleSpan.className = 'role';
+                roleSpan.innerHTML = `(${member.role} - ${member.department})`;
+                infoDiv.appendChild(roleSpan);
+                
+                // 學號
+                const idParagraph = document.createElement('p');
+                idParagraph.innerHTML = `<strong>學號:</strong> ${studentId}`;
+                infoDiv.appendChild(idParagraph);
+
+                // 負責主題
+                const topicParagraph = document.createElement('p');
+                topicParagraph.innerHTML = `<strong>負責主題:</strong> ${member.topic}`;
+                infoDiv.appendChild(topicParagraph);
+
+                // 興趣
+                const interestParagraph = document.createElement('p');
+                interestParagraph.innerHTML = `<strong>興趣:</strong> ${member.interest}`;
+                infoDiv.appendChild(interestParagraph);
+
+                // 3. 將照片和自我介紹內容加入卡片
+                card.appendChild(photoDiv); 
+                card.appendChild(infoDiv); 
+
+                // 將卡片加入主容器
+                container.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>
